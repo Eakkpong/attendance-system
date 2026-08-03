@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import DynamicQR from '@/components/DynamicQR';
 import AttendanceList from '@/components/AttendanceList';
+import TeachingPhotoUpload from '@/components/TeachingPhotoUpload';
 import { closeSession } from '@/app/actions';
 import { headers } from 'next/headers';
 import { getServerSession } from 'next-auth';
@@ -53,6 +54,7 @@ async function SessionDetailsServer({ sessionId, baseUrl }: { sessionId: string,
             <p style={{ color: 'var(--danger)', fontWeight: 600 }}>This session is closed.</p>
           </div>
         )}
+        <TeachingPhotoUpload sessionId={session.id} initialDriveFileId={session.driveFileId} />
       </div>
 
       <div>

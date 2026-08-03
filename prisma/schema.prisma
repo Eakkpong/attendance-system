@@ -112,6 +112,7 @@ model Session {
   latitude    Float?
   longitude   Float?
   radius      Int          @default(100)
+  driveFileId String?      // For storing teaching photo on Google Drive
   attendances Attendance[]
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
