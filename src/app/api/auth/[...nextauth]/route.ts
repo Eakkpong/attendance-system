@@ -39,6 +39,27 @@ export const authOptions: AuthOptions = {
     }),
   ],
   callbacks: {
+    async signIn({ account }) {
+      if (account && account.access_token) {
+        // Find existing account and update tokens
+        const existingAccount = await prisma.account.findFirst({
+          where: { provider: account.provider, providerAccountId: account.providerAccountId }
+        });
+        
+        if (existingAccount) {
+          await prisma.account.update({
+            where: { id: existingAccount.id },
+            data: {
+              access_token: account.access_token,
+              refresh_token: account.refresh_token ?? existingAccount.refresh_token,
+              expires_at: account.expires_at,
+              id_token: account.id_token,
+            }
+          });
+        }
+      }
+      return true;
+    },
     session: async ({ session, user }) => {
       if (session?.user) {
         session.user.id = user.id;
