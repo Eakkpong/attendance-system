@@ -76,7 +76,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ses
 
     // Create a folder if it doesn't exist
     if (!folderId) {
-      const folderName = `[SKCC] ${dbSession.course.code} - ${dbSession.name}`;
+      const folderName = `[SMKCC] ${dbSession.course.code} - ${dbSession.name}`;
       
       const folderMetadata = {
         name: folderName,
