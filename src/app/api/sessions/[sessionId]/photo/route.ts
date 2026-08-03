@@ -81,6 +81,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ses
       const folderMetadata = {
         name: folderName,
         mimeType: 'application/vnd.google-apps.folder',
+        parents: ['root']
       };
       
       try {
