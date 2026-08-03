@@ -54,7 +54,10 @@ async function SessionDetailsServer({ sessionId, baseUrl }: { sessionId: string,
             <p style={{ color: 'var(--danger)', fontWeight: 600 }}>This session is closed.</p>
           </div>
         )}
-        <TeachingPhotoUpload sessionId={session.id} initialDriveFileId={session.driveFileId} />
+        <TeachingPhotoUpload 
+          sessionId={session.id} 
+          initialDriveFileIds={session.driveFileIds} 
+        />
       </div>
 
       <div>

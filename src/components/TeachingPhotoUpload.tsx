@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 
-export default function TeachingPhotoUpload({ sessionId, initialDriveFileId }: { sessionId: string, initialDriveFileId?: string | null }) {
+export default function TeachingPhotoUpload({ sessionId, initialDriveFileIds = [] }: { sessionId: string, initialDriveFileIds?: string[] }) {
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [driveLink, setDriveLink] = useState<string | null>(null);
+  const [driveFileIds, setDriveFileIds] = useState<string[]>(initialDriveFileIds);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -19,6 +20,11 @@ export default function TeachingPhotoUpload({ sessionId, initialDriveFileId }: {
 
   const handleUpload = async () => {
     if (!file) return;
+
+    if (driveFileIds.length >= 2) {
+      setError('คุณอัปโหลดรูปภาพครบ 2 รูปแล้ว');
+      return;
+    }
 
     setUploading(true);
     setError('');
@@ -41,18 +47,40 @@ export default function TeachingPhotoUpload({ sessionId, initialDriveFileId }: {
 
       setSuccess('อัปโหลดรูปภาพสำเร็จ!');
       setFile(null);
-      
-      if (data.webViewLink) {
-         setDriveLink(data.webViewLink);
-      } else {
-         // Fallback link if webViewLink is not returned
-         setDriveLink(`https://drive.google.com/file/d/${data.fileId}/view`);
-      }
+      setDriveFileIds(data.driveFileIds);
       
     } catch (err: any) {
       setError(err.message || 'เกิดข้อผิดพลาดในการอัปโหลด โปรดลองใหม่อีกครั้ง');
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleDelete = async (fileId: string) => {
+    if (!confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรูปภาพนี้?')) return;
+    
+    setDeletingId(fileId);
+    setError('');
+    setSuccess('');
+
+    try {
+      const res = await fetch(`/api/sessions/${sessionId}/photo?fileId=${fileId}`, {
+        method: 'DELETE',
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to delete photo');
+      }
+
+      setSuccess('ลบรูปภาพสำเร็จ!');
+      setDriveFileIds(data.driveFileIds);
+      
+    } catch (err: any) {
+      setError(err.message || 'เกิดข้อผิดพลาดในการลบรูปภาพ');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -62,83 +90,71 @@ export default function TeachingPhotoUpload({ sessionId, initialDriveFileId }: {
         📸 รูปภาพบรรยากาศการสอน
       </h3>
       
-      {initialDriveFileId && !driveLink && (
-        <div style={{ marginBottom: '1rem' }}>
-          <p className="text-muted" style={{ marginBottom: '0.5rem' }}>มีรูปภาพที่อัปโหลดไว้แล้วใน Google Drive:</p>
-          <a 
-            href={`https://drive.google.com/file/d/${initialDriveFileId}/view`} 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="btn"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#4285F4', color: 'white' }}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M8 13h2"></path><path d="M8 17h2"></path><path d="M14 13h2"></path><path d="M14 17h2"></path></svg>
-            เปิดดูใน Google Drive
-          </a>
+      {driveFileIds.length > 0 && (
+        <div style={{ marginBottom: '1.5rem' }}>
+          <p className="text-muted" style={{ marginBottom: '0.5rem' }}>รูปภาพที่อัปโหลดแล้ว ({driveFileIds.length}/2):</p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            {driveFileIds.map((id, index) => (
+              <div key={id} style={{ position: 'relative', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#f8f9fa' }}>
+                <img 
+                  src={`https://drive.google.com/thumbnail?id=${id}&sz=w800`} 
+                  alt={`Teaching Photo ${index + 1}`} 
+                  style={{ width: '100%', height: '150px', objectFit: 'cover', display: 'block' }}
+                />
+                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '0.5rem', background: 'rgba(0,0,0,0.6)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <a 
+                    href={`https://drive.google.com/file/d/${id}/view`} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    style={{ color: 'white', fontSize: '0.85rem', textDecoration: 'none' }}
+                  >
+                    ↗️ เปิดดูรูปเต็ม
+                  </a>
+                  <button 
+                    onClick={() => handleDelete(id)}
+                    disabled={deletingId === id}
+                    style={{ background: 'none', border: 'none', color: '#ff4d4f', cursor: 'pointer', padding: '0.2rem', display: 'flex' }}
+                    title="ลบรูปภาพ"
+                  >
+                    {deletingId === id ? '...' : '🗑️'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
-      {driveLink && (
-         <div style={{ marginBottom: '1rem' }}>
-         <p className="text-muted" style={{ marginBottom: '0.5rem' }}>อัปโหลดสำเร็จ! ดูรูปภาพล่าสุด:</p>
-         <a 
-           href={driveLink} 
-           target="_blank" 
-           rel="noopener noreferrer"
-           className="btn"
-           style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#4285F4', color: 'white' }}
-         >
-           เปิดดูใน Google Drive
-         </a>
-       </div>
+      {driveFileIds.length < 2 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: driveFileIds.length > 0 ? '1rem' : '0' }}>
+          <p style={{ fontWeight: 500, margin: 0 }}>
+            {driveFileIds.length > 0 ? 'อัปโหลดรูปภาพที่ 2' : 'อัปโหลดรูปภาพใหม่'}
+          </p>
+          <p className="text-muted" style={{ fontSize: '0.9rem', margin: 0 }}>
+            ระบบจะสร้างโฟลเดอร์สำหรับคาบเรียนนี้ใน Google Drive ของคุณโดยอัตโนมัติ
+          </p>
+          
+          <input 
+            type="file" 
+            accept="image/*" 
+            onChange={handleFileChange}
+            disabled={uploading}
+            style={{ padding: '0.5rem', border: '1px dashed var(--glass-border)', borderRadius: '8px', cursor: 'pointer' }}
+          />
+          
+          <button 
+            className="btn btn-primary"
+            onClick={handleUpload}
+            disabled={!file || uploading}
+            style={{ width: '100%' }}
+          >
+            {uploading ? 'กำลังอัปโหลด...' : '☁️ อัปโหลดขึ้น Google Drive'}
+          </button>
+        </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: initialDriveFileId || driveLink ? '2rem' : '0' }}>
-        <p style={{ fontWeight: 500, margin: 0 }}>
-          {initialDriveFileId ? 'เปลี่ยนรูปภาพ / อัปโหลดรูปใหม่' : 'อัปโหลดรูปภาพใหม่'}
-        </p>
-        <p className="text-muted" style={{ fontSize: '0.9rem', margin: 0 }}>
-          รองรับไฟล์รูปภาพทั่วไป (JPG, PNG) ระบบจะบันทึกลงใน Google Drive ของคุณ
-        </p>
-        
-        <input 
-          type="file" 
-          accept="image/*"
-          onChange={handleFileChange}
-          style={{ 
-            padding: '0.5rem', 
-            border: '1px dashed #ccc', 
-            borderRadius: '8px',
-            cursor: 'pointer',
-            backgroundColor: '#fff'
-          }}
-        />
-
-        {error && (
-          <div style={{ padding: '0.75rem', backgroundColor: '#FEE2E2', color: '#B91C1C', borderRadius: '8px', fontSize: '0.9rem' }}>
-            {error}
-          </div>
-        )}
-
-        {success && (
-          <div style={{ padding: '0.75rem', backgroundColor: '#D1FAE5', color: '#047857', borderRadius: '8px', fontSize: '0.9rem' }}>
-            {success}
-          </div>
-        )}
-
-        <button 
-          onClick={handleUpload}
-          disabled={!file || uploading}
-          className="btn"
-          style={{ 
-            alignSelf: 'flex-start',
-            opacity: (!file || uploading) ? 0.6 : 1,
-            cursor: (!file || uploading) ? 'not-allowed' : 'pointer'
-          }}
-        >
-          {uploading ? 'กำลังอัปโหลด...' : 'อัปโหลดขึ้น Google Drive'}
-        </button>
-      </div>
+      {error && <p style={{ color: 'var(--danger)', fontSize: '0.9rem', marginTop: '1rem' }}>{error}</p>}
+      {success && <p style={{ color: 'var(--success)', fontSize: '0.9rem', marginTop: '1rem' }}>{success}</p>}
     </div>
   );
 }
