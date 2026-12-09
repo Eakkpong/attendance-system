@@ -30,6 +30,7 @@ export async function createCourse(formData: FormData) {
   });
 
   revalidatePath('/');
+  revalidatePath('/attendance');
   redirect(`/courses/${course.id}`);
 }
 
@@ -53,6 +54,7 @@ export async function updateCourse(courseId: string, code: string, name: string,
   });
 
   revalidatePath('/');
+  revalidatePath('/attendance');
   revalidatePath(`/courses/${courseId}`);
 }
 
@@ -72,7 +74,8 @@ export async function deleteCourse(courseId: string) {
   });
 
   revalidatePath('/');
-  redirect('/');
+  revalidatePath('/attendance');
+  redirect('/attendance');
 }
 
 export async function restoreCourse(courseId: string) {
@@ -84,6 +87,7 @@ export async function restoreCourse(courseId: string) {
     data: { deletedAt: null }
   });
   revalidatePath('/');
+  revalidatePath('/attendance');
   revalidatePath('/trash');
 }
 

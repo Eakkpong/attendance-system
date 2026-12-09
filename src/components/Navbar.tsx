@@ -17,24 +17,18 @@ export default function Navbar() {
     <nav className="navbar-glass">
       <div className="navbar-container">
         {/* Brand / Logo */}
-        <Link href="/" className="navbar-brand">
+        <Link href="/attendance" className="navbar-brand">
           <img src="/logo.png" alt="Logo" style={{ width: '40px', height: '40px', objectFit: 'contain' }} />
-          <span className="brand-text" style={{ background: 'var(--primary-color)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>SMKCC Portal</span>
+          <span className="brand-text" style={{ background: 'var(--primary-color)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ระบบเช็คชื่อเข้าเรียน</span>
         </Link>
 
         {/* Navigation Links */}
         <div className="navbar-links">
           <Link 
-            href="/" 
-            className={`nav-link ${pathname === '/' ? 'active' : ''}`}
-          >
-            🏠 ศูนย์กลาง
-          </Link>
-          <Link 
             href="/attendance" 
-            className={`nav-link ${pathname.startsWith('/attendance') || pathname.startsWith('/courses') ? 'active' : ''}`}
+            className={`nav-link ${pathname === '/' || pathname.startsWith('/attendance') || pathname.startsWith('/courses') || pathname.startsWith('/sessions') ? 'active' : ''}`}
           >
-            📝 ระบบเช็คชื่อ
+            📝 รายวิชาทั้งหมด
           </Link>
           <Link 
             href="/trash" 

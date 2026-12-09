@@ -11,8 +11,8 @@ const prompt = Prompt({
 });
 
 export const metadata: Metadata = {
-  title: 'SMKCC Central Portal',
-  description: 'ศูนย์รวมระบบสารสนเทศ วิทยาลัยชุมชนสมุทรสาคร',
+  title: 'ระบบเช็คชื่อเข้าเรียน | SMKCC',
+  description: 'ระบบเช็คชื่อเข้าเรียน วิทยาลัยชุมชนสมุทรสาคร',
 };
 
 export default function RootLayout({
