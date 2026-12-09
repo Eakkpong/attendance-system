@@ -61,15 +61,14 @@ export default function CreateSessionModal({ courseId }: { courseId: string }) {
       {isOpen && (
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0,0,0,0.5)',
+          background: 'rgba(128, 128, 128, 0.65)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          zIndex: 50,
-          animation: 'fadeIn 0.2s ease-out'
+          zIndex: 50
         }}>
-          <div className="glass-container" style={{ width: '90%', maxWidth: '500px', padding: '2rem', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="glass-container" style={{ width: '90%', maxWidth: '480px', padding: '32px', maxHeight: '90vh', overflowY: 'auto' }}>
             <h2 className="heading-2" style={{ marginTop: 0 }}>สร้างคาบเรียนใหม่</h2>
             {locationError && (
-              <div style={{ background: '#fef2f2', color: '#dc2626', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
+              <div style={{ background: '#F4F4F4', color: '#B91C1C', border: '1px solid #D0D1D2', padding: '12px 16px', borderRadius: '4px', marginBottom: '16px', fontSize: '14px' }}>
                 {locationError}
               </div>
             )}
@@ -83,13 +82,7 @@ export default function CreateSessionModal({ courseId }: { courseId: string }) {
                   value={name}
                   onChange={e => setName(e.target.value)}
                   required
-                  style={{
-                    width: '100%', padding: '0.75rem', borderRadius: '8px',
-                    border: '1px solid #ccc', fontSize: '1rem',
-                    outline: 'none', transition: 'border-color 0.2s'
-                  }}
-                  onFocus={(e) => e.target.style.borderColor = 'var(--primary-color)'}
-                  onBlur={(e) => e.target.style.borderColor = '#ccc'}
+                  className="input-field"
                 />
               </div>
 
@@ -102,17 +95,12 @@ export default function CreateSessionModal({ courseId }: { courseId: string }) {
                   onChange={e => setNotes(e.target.value)}
                   placeholder="เช่น การสอนครั้งที่ 1, เน้นบทที่ 3, ติวสอบ..."
                   rows={2}
-                  style={{
-                    width: '100%', padding: '0.75rem', borderRadius: '8px',
-                    border: '1px solid #ccc', fontSize: '1rem', resize: 'vertical',
-                    outline: 'none', transition: 'border-color 0.2s'
-                  }}
-                  onFocus={(e) => e.target.style.borderColor = 'var(--primary-color)'}
-                  onBlur={(e) => e.target.style.borderColor = '#ccc'}
+                  className="input-field"
+                  style={{ resize: 'vertical' }}
                 />
               </div>
 
-              <div style={{ padding: '1rem', background: 'rgba(0,0,0,0.02)', border: '1px solid #eee', borderRadius: '8px' }}>
+              <div style={{ padding: '16px', background: '#F4F4F4', borderRadius: '4px' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontWeight: 500 }}>
                   <input 
                     type="checkbox" 
@@ -151,14 +139,13 @@ export default function CreateSessionModal({ courseId }: { courseId: string }) {
                 <button 
                   type="button" 
                   onClick={() => setIsOpen(false)} 
-                  className="btn" 
-                  style={{ background: 'transparent', color: '#666' }}
+                  className="btn btn-secondary"
                   disabled={isSubmitting}
                 >
-                  Cancel
+                  ยกเลิก
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-                  {isSubmitting ? 'Creating...' : 'Create Session'}
+                  {isSubmitting ? 'กำลังสร้าง...' : 'สร้างคาบเรียน'}
                 </button>
               </div>
             </form>

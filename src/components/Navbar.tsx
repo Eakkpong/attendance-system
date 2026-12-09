@@ -18,23 +18,23 @@ export default function Navbar() {
       <div className="navbar-container">
         {/* Brand / Logo */}
         <Link href="/attendance" className="navbar-brand">
-          <img src="/logo.png" alt="Logo" style={{ width: '40px', height: '40px', objectFit: 'contain' }} />
-          <span className="brand-text" style={{ background: 'var(--primary-color)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ระบบเช็คชื่อเข้าเรียน</span>
+          <img src="/logo.png" alt="Logo" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
+          <span className="brand-text">SMKCC Attendance</span>
         </Link>
 
         {/* Navigation Links */}
         <div className="navbar-links">
-          <Link 
-            href="/attendance" 
+          <Link
+            href="/attendance"
             className={`nav-link ${pathname === '/' || pathname.startsWith('/attendance') || pathname.startsWith('/courses') || pathname.startsWith('/sessions') ? 'active' : ''}`}
           >
-            📝 รายวิชาทั้งหมด
+            รายวิชาทั้งหมด
           </Link>
-          <Link 
-            href="/trash" 
+          <Link
+            href="/trash"
             className={`nav-link ${pathname === '/trash' ? 'active' : ''}`}
           >
-            🗑️ ถังขยะ
+            ถังขยะ
           </Link>
         </div>
 
@@ -42,9 +42,9 @@ export default function Navbar() {
         <div className="navbar-user">
           <div className="user-info">
             <span className="user-name">{session.user?.name || session.user?.email}</span>
-            <span className="user-role">Teacher</span>
+            <span className="user-role">อาจารย์ผู้สอน</span>
           </div>
-          <Link href="/api/auth/signout" className="btn btn-danger btn-sm" style={{ textDecoration: 'none' }}>
+          <Link href="/api/auth/signout" className="btn btn-outline btn-sm">
             ออกจากระบบ
           </Link>
         </div>

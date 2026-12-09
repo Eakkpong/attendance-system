@@ -2,62 +2,66 @@
 
 import { useState } from 'react';
 
-export default function DashboardTabs({ 
-  courseList, 
-  createCourseForm 
-}: { 
-  courseList: React.ReactNode, 
-  createCourseForm: React.ReactNode 
+export default function DashboardTabs({
+  courseList,
+  createCourseForm
+}: {
+  courseList: React.ReactNode;
+  createCourseForm: React.ReactNode;
 }) {
   const [activeTab, setActiveTab] = useState<'list' | 'create'>('list');
 
   return (
     <div>
-      <div style={{ 
-        display: 'flex', 
-        gap: '1rem', 
-        marginBottom: '2rem', 
-        borderBottom: '2px solid rgba(255,255,255,0.1)', 
-        paddingBottom: '0.5rem',
+      <div style={{
+        display: 'flex',
+        gap: '8px',
+        marginBottom: '32px',
+        borderBottom: '1px solid #EEEEEE',
+        paddingBottom: '12px',
         flexWrap: 'wrap'
       }}>
-        <button 
+        <button
           onClick={() => setActiveTab('list')}
-          style={{ 
-            background: 'none', 
-            border: 'none', 
-            fontSize: '1.2rem', 
-            fontWeight: 600, 
+          style={{
+            background: activeTab === 'list' ? '#F4F4F4' : 'transparent',
+            border: 'none',
+            borderRadius: '4px',
+            fontSize: '14px',
+            fontWeight: 500,
+            lineHeight: 1.2,
+            height: '32px',
+            padding: '4px 16px',
             cursor: 'pointer',
-            color: activeTab === 'list' ? 'var(--primary-color)' : 'var(--text-muted)',
-            borderBottom: activeTab === 'list' ? '3px solid var(--primary-color)' : '3px solid transparent',
-            padding: '0.5rem 1rem', 
-            transition: 'all 0.2s',
-            marginBottom: '-10px' // to overlap with the container's borderBottom
+            color: activeTab === 'list' ? '#171A20' : '#5C5E62',
+            transition: 'color 0.33s, background-color 0.33s',
+            fontFamily: 'inherit'
           }}
         >
-          📚 รายวิชาของคุณ (Your Courses)
+          รายวิชาของคุณ
         </button>
-        <button 
+        <button
           onClick={() => setActiveTab('create')}
-          style={{ 
-            background: 'none', 
-            border: 'none', 
-            fontSize: '1.2rem', 
-            fontWeight: 600, 
+          style={{
+            background: activeTab === 'create' ? '#F4F4F4' : 'transparent',
+            border: 'none',
+            borderRadius: '4px',
+            fontSize: '14px',
+            fontWeight: 500,
+            lineHeight: 1.2,
+            height: '32px',
+            padding: '4px 16px',
             cursor: 'pointer',
-            color: activeTab === 'create' ? 'var(--primary-color)' : 'var(--text-muted)',
-            borderBottom: activeTab === 'create' ? '3px solid var(--primary-color)' : '3px solid transparent',
-            padding: '0.5rem 1rem', 
-            transition: 'all 0.2s',
-            marginBottom: '-10px'
+            color: activeTab === 'create' ? '#171A20' : '#5C5E62',
+            transition: 'color 0.33s, background-color 0.33s',
+            fontFamily: 'inherit'
           }}
         >
-          ➕ สร้างรายวิชาใหม่ (Create New Course)
+          สร้างรายวิชาใหม่
         </button>
       </div>
 
-      <div className="tab-content" style={{ animation: 'fadeIn 0.3s ease-out' }}>
+      <div className="tab-content">
         {activeTab === 'list' && courseList}
         {activeTab === 'create' && createCourseForm}
       </div>
