@@ -10,6 +10,23 @@ export const authOptions: AuthOptions = {
   adapter: {
     ...customAdapter,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    linkAccount: (account: any) =>
+      prisma.account.create({
+        data: {
+          userId: account.userId,
+          type: account.type,
+          provider: account.provider,
+          providerAccountId: account.providerAccountId,
+          refresh_token: account.refresh_token,
+          access_token: account.access_token,
+          expires_at: account.expires_at,
+          token_type: account.token_type,
+          scope: account.scope,
+          id_token: account.id_token,
+          session_state: account.session_state,
+        },
+      }),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     createSession: (session: any) => prisma.authSession.create({ data: session }),
     getSessionAndUser: async (sessionToken: string) => {
       const userAndSession = await prisma.authSession.findUnique({
@@ -40,23 +57,28 @@ export const authOptions: AuthOptions = {
   ],
   callbacks: {
     async signIn({ account }) {
-      if (account && account.access_token) {
-        // Find existing account and update tokens
-        const existingAccount = await prisma.account.findFirst({
-          where: { provider: account.provider, providerAccountId: account.providerAccountId }
-        });
-        
-        if (existingAccount) {
-          await prisma.account.update({
-            where: { id: existingAccount.id },
-            data: {
-              access_token: account.access_token,
-              refresh_token: account.refresh_token ?? existingAccount.refresh_token,
-              expires_at: account.expires_at,
-              id_token: account.id_token,
-            }
+      try {
+        if (account && account.access_token) {
+          // Find existing account and update tokens
+          const existingAccount = await prisma.account.findFirst({
+            where: { provider: account.provider, providerAccountId: account.providerAccountId }
           });
+          
+          if (existingAccount) {
+            await prisma.account.update({
+              where: { id: existingAccount.id },
+              data: {
+                access_token: account.access_token,
+                refresh_token: account.refresh_token ?? existingAccount.refresh_token,
+                expires_at: account.expires_at,
+                id_token: account.id_token,
+                scope: account.scope ?? existingAccount.scope,
+              }
+            });
+          }
         }
+      } catch (err) {
+        console.error("Failed to update account tokens on signIn:", err);
       }
       return true;
     },
